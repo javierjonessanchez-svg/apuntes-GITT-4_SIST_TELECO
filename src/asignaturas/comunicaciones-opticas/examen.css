@@ -1,0 +1,83 @@
+/* Exámenes interactivos de Ópticas. Solo usa los tokens del mundo (fondo, superficie,
+   texto, suave, primario, op-verde, op-rojo…), así que sirve en claro y en oscuro. */
+.ex { margin: 24px 0; }
+.ex-barra {
+  display: grid; gap: 12px; padding: 16px; border-radius: var(--radio);
+  background: var(--superficie); box-shadow: var(--sombra);
+}
+.ex-marcador { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-variant-numeric: tabular-nums; }
+.ex-marcador b { font-size: 1.15rem; }
+.ex-marcador [hidden] { display: none; }
+.ex-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.ex-acciones [hidden] { display: none; }
+.ex-nota { margin: 0; font-size: .9rem; color: var(--suave); text-wrap: pretty; }
+
+/* ---------- Test ---------- */
+.ex-lista { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 16px; }
+.ex-pregunta { padding: 16px; border-radius: var(--radio); background: var(--superficie); box-shadow: var(--sombra); }
+.ex-enunciado { display: flex; gap: 12px; margin: 0 0 12px; font-weight: 600; text-wrap: pretty; }
+.ex-num {
+  flex: none; display: grid; place-items: center; min-width: 2em; height: 2em; border-radius: 999px;
+  background: color-mix(in srgb, var(--primario) 14%, transparent); font-variant-numeric: tabular-nums; font-size: .9rem;
+}
+.ex-opciones { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ex-op {
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  border: 0; border-radius: 12px; background: var(--fondo); color: var(--texto);
+  font: inherit; text-align: left; cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px var(--linea);
+  transition-property: background-color, box-shadow, scale; transition-duration: .15s; transition-timing-function: ease-out;
+}
+.ex-op:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--primario); }
+.ex-op:active:not(:disabled) { scale: .96; }
+.ex-op:disabled { cursor: default; }
+.ex-letra {
+  flex: none; display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 8px;
+  background: color-mix(in srgb, var(--texto) 8%, transparent); font-weight: 700; font-size: .85rem;
+}
+.ex-texto { flex: 1; text-wrap: pretty; }
+.ex-marca { flex: none; width: 1.4em; text-align: center; font-weight: 800; }
+.ex-op[data-estado="elegida"] { box-shadow: inset 0 0 0 2px var(--primario); background: color-mix(in srgb, var(--primario) 10%, var(--fondo)); }
+.ex-op[data-estado="correcta"] { box-shadow: inset 0 0 0 2px var(--op-verde); background: color-mix(in srgb, var(--op-verde) 12%, var(--fondo)); }
+.ex-op[data-estado="correcta"] .ex-marca::before { content: "✔"; color: var(--op-verde); }
+.ex-op[data-estado="fallo"] { box-shadow: inset 0 0 0 2px var(--op-rojo); background: color-mix(in srgb, var(--op-rojo) 12%, var(--fondo)); }
+.ex-op[data-estado="fallo"] .ex-marca::before { content: "✘"; color: var(--op-rojo); }
+.ex-op[data-estado="neutra"] { opacity: .8; }
+
+.ex-razon { margin: 4px 0 6px 2.9em; font-size: .92rem; color: var(--suave); text-wrap: pretty; }
+.ex-feedback { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--fondo); display: grid; gap: 6px; }
+.ex-feedback p { margin: 0; text-wrap: pretty; }
+.ex-veredicto[hidden] { display: none; }
+.ex-pregunta:has([data-estado="correcta"][aria-pressed="true"]) .ex-veredicto b:first-child { color: var(--op-verde); }
+.ex-pregunta:has([data-estado="fallo"]) .ex-veredicto b:first-child { color: var(--op-rojo); }
+.ex-ojo { padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--resalte) 22%, transparent); }
+.ex-enlaces { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: .92rem; }
+.ex-clave {
+  padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700;
+  background: color-mix(in srgb, var(--primario) 14%, transparent);
+}
+.ex-clave[data-clave="dudosa"] { background: color-mix(in srgb, var(--resalte) 40%, transparent); }
+
+/* Lo que se revela al contestar: con JavaScript empieza oculto; sin él se ve todo */
+.ex[data-listo] .ex-revela:not(.visible) { display: none; }
+
+/* ---------- Desarrollo ---------- */
+.ex-cuestion { margin: 0 0 20px; padding: 16px; border-radius: var(--radio); background: var(--superficie); box-shadow: var(--sombra); }
+.tema-articulo .ex-cuestion h3 { margin: 0 0 8px; font-size: 1.1rem; }
+.ex-cuestion .ex-enunciado { display: block; }
+.ex-escribe { display: grid; gap: 6px; margin: 12px 0; font-size: .9rem; color: var(--suave); }
+.ex-escribe textarea {
+  width: 100%; min-height: 8em; padding: 10px 12px; border: 0; border-radius: 12px; resize: vertical;
+  background: var(--fondo); color: var(--texto); font: inherit; font-size: 1rem; line-height: 1.5;
+  box-shadow: inset 0 0 0 1.5px var(--suave);
+}
+.ex-comparacion { margin-top: 16px; display: grid; gap: 14px; }
+.ex-sub { margin: 0 0 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ex-puntos, .ex-resp { padding: 12px 14px; border-radius: 12px; background: var(--fondo); }
+.ex-puntos ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.ex-puntos label { display: flex; gap: 8px; align-items: baseline; min-height: 28px; cursor: pointer; }
+.ex-puntos input { flex: none; width: 1.1rem; height: 1.1rem; accent-color: var(--primario); transform: translateY(2px); }
+.ex-resp ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+
+@media (max-width: 520px) { .ex-razon { margin-left: .4em; } }
+@media (prefers-reduced-motion: reduce) { .ex-op { transition: none; } }

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { ARISTAS, BANDAS, NODOS, conexionesDeTema, validarMapa, vecinos } from '../src/asignaturas/comunicaciones-opticas/mapa';
 
-// Los temas que existen de verdad: los .mdx de la carpeta de Ópticas
+// Los temas que existen de verdad: los .mdx de la carpeta de Ópticas, salvo el bloque
+// «Exámenes» (exámenes de otros años y complementos), que no son nodos del mapa de conceptos
 const TEMAS = readdirSync('contenido/comunicaciones-opticas/temas')
   .filter((f) => f.endsWith('.mdx'))
+  .filter((f) => !/^bloque: "Exámenes"$/m.test(readFileSync(`contenido/comunicaciones-opticas/temas/${f}`, 'utf8')))
   .map((f) => f.replace(/\.mdx$/, ''));
 
 describe('mapa de conceptos de Ópticas', () => {

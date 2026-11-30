@@ -1,0 +1,24 @@
+---
+titulo: "PEI junio 2025"
+orden: 24
+bloque: "Exámenes"
+resumen: "20 de test y 3 cuestiones de teoría, con corrección interactiva"
+saber:
+  - "Formato PEI: test (acierto +1, fallo −1/3, blanco 0) y cuestiones cortas de teoría"
+  - "Cada respuesta te enseña por qué es la correcta y por qué fallan las otras, con enlace a la teoría"
+fuentes:
+  - "Examen de teoría de Comunicaciones Ópticas, PEI junio 2025 (preguntas reformuladas, sin figuras)"
+---
+
+import ExamenInteractivo from '../../../src/asignaturas/comunicaciones-opticas/ExamenInteractivo.astro';
+import { pei202506 } from '../../../src/asignaturas/comunicaciones-opticas/examenes/pei-2025-06';
+
+Las preguntas están reformuladas con mis palabras y sin figuras. **El examen no trae clave oficial**: cada respuesta lleva una etiqueta que dice si la clave sale de tu Word (*marcada*), de la teoría (*deducida*) o si es *dudosa*.
+
+## Test
+
+<ExamenInteractivo datos={pei202506} parte="test" />
+
+## Cuestiones
+
+<ExamenInteractivo datos={pei202506} parte="desarrollo" />
