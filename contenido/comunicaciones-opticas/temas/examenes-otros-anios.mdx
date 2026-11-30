@@ -1,0 +1,53 @@
+---
+titulo: "Exámenes de otros años"
+orden: 20
+bloque: "Exámenes"
+resumen: "Nueve exámenes de teoría (test + 3 cuestiones) para practicar, con corrección y teoría enlazada"
+saber:
+  - "El examen de teoría (PEI) lleva 20 preguntas de test (3 opciones) y 3 cuestiones de desarrollo"
+  - "Test: acierto +1, fallo −1/3, en blanco 0. Con 3 opciones conviene contestar si descartas una"
+  - "Las preguntas se repiten mucho de un año a otro: dispersión, fotodetectores, láser/LED, amplificadores y WDM"
+fuentes:
+  - "Exámenes de teoría de Comunicaciones Ópticas (PEI) de 2022 a 2026"
+---
+
+import { ruta } from '../../../src/comun/rutas';
+
+Aquí tienes los exámenes de teoría de otros años: **nueve convocatorias**, de mayo de 2022 a junio de 2026. En cada uno puedes **contestar el test** y ver, pregunta a pregunta, por qué es correcta la buena y por qué fallan las otras, con enlace a la teoría. En las **cuestiones** escribes tu respuesta y la comparas con una respuesta modelo y con los puntos que se espera que cubras.
+
+## Cómo leer las etiquetas de la clave
+
+Los exámenes no traen la solución oficial. Cada pregunta lleva una etiqueta:
+
+- **Marcada**: es la que marcaste tú en tu Word.
+- **Deducida**: la he resuelto yo con la teoría o con una cuenta.
+- **Dudosa**: la pregunta es ambigua o el tema no está en tus apuntes; lleva un aviso con el motivo. Contrástala con tu profesor.
+
+## Los exámenes
+
+<ul>
+  <li><a href={ruta('comunicaciones-opticas', 'pei-2026-06')}>Junio 2026</a> (20 test + 3 cuestiones)</li>
+  <li><a href={ruta('comunicaciones-opticas', 'pei-2026-01')}>Enero 2026</a> (20 test + 3 cuestiones)</li>
+  <li><a href={ruta('comunicaciones-opticas', 'pei-2025-12')}>Diciembre 2025</a> (20 test + 3 cuestiones)</li>
+  <li><a href={ruta('comunicaciones-opticas', 'pei-2025-06')}>Junio 2025</a> (20 test + 3 cuestiones)</li>
+  <li><a href={ruta('comunicaciones-opticas', 'pei-2025-01')}>Enero 2025</a> (20 test + 3 cuestiones)</li>
+  <li><a href={ruta('comunicaciones-opticas', 'pei-2024-12')}>Diciembre 2024</a> (20 test + 3 cuestiones)</li>
+  <li><a href={ruta('comunicaciones-opticas', 'pei-2023-05')}>Mayo 2023</a> (15 test + 3 cuestiones)</li>
+  <li><a href={ruta('comunicaciones-opticas', 'pei-2022-06')}>Junio 2022</a> (15 test + 3 cuestiones; venía sin fecha)</li>
+  <li><a href={ruta('comunicaciones-opticas', 'pei-2022-05')}>Mayo 2022</a> (15 test + 3 cuestiones)</li>
+</ul>
+
+Además, las <a href={ruta('comunicaciones-opticas', 'cortas-pasivos-wdm')}>preguntas cortas de pasivos y WDM</a> de tu Word (aislador, filtros, CWDM/DWDM, GPON).
+
+También tienes <a href={ruta('comunicaciones-opticas', 'formulas-examen')}>las cuentas y complementos</a> que caen en el examen y que no estaban en los apuntes.
+
+## Qué se repite
+
+Mirando los nueve exámenes, lo que más se pregunta es:
+
+- **Dispersión**: qué mecanismo desplaza el cero a 1550 nm (dispersión de guía), fibras compensadoras (núcleo estrecho, mucha atenuación), PMD.
+- **Fotodetectores**: responsividad ∝ eficiencia cuántica, corriente oscura, ruido de disparo y térmico, compromiso sensibilidad–velocidad.
+- **Láser y LED**: Fabry–Pérot, inversión de población, chirp y modulación externa, apodización de redes de Bragg.
+- **Amplificadores**: EDFA (ASE), Raman para todas las bandas, SOA y polarización.
+- **WDM**: DWDM (FWM, láseres DFB, APD) frente a CWDM (sin amplificadores).
+- **Cuestiones**: se repiten los fenómenos no lineales (FWM en DWDM), las redes de Bragg, el ruido en láseres, los fotodiodos y los dispositivos pasivos.

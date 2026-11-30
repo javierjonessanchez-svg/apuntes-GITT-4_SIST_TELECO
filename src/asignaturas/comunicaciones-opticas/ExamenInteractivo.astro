@@ -1,0 +1,245 @@
+---
+// Examen interactivo de Ópticas. Dos partes (prop «parte»):
+// · test: eliges una opción y, según lo que elijas, ves por qué es cierta o falla,
+//   la razón de cada opción y la teoría. Se puede corregir al momento o al final.
+// · desarrollo: escribes tu respuesta, la comparas con una respuesta corta (estilo
+//   de tus apuntes) y otra completa, y marcas qué ideas clave has cubierto.
+// Todo el texto se pinta al compilar; el script solo muestra u oculta y guarda en el navegador.
+import Opciones from '../../widgets/Opciones.astro';
+import { conMates } from '../../widgets/mates';
+import { temasDe } from '../../comun/datos';
+import { ruta } from '../../comun/rutas';
+import { ancla, letra, validarExamen, type DatosExamen, type Ref } from './examenes/tipos';
+import './examen.css';
+
+interface Props { datos: DatosExamen; parte: 'test' | 'desarrollo' }
+const { datos, parte } = Astro.props;
+const ASIG = 'comunicaciones-opticas';
+
+const errores = validarExamen(datos);
+if (errores.length) throw new Error(`Examen «${datos.id}» con errores:\n- ${errores.join('\n- ')}`);
+
+const temas = await temasDe(ASIG);
+const titulos = new Map(temas.map((t) => [t.slug, t.titulo]));
+function enlace(r: Ref) {
+  const titulo = titulos.get(r.tema);
+  if (!titulo) throw new Error(`Examen «${datos.id}»: el tema «${r.tema}» no existe`);
+  return {
+    href: ruta(ASIG, r.tema) + (r.sec ? `#${ancla(r.sec)}` : ''),
+    texto: r.sec ? `${titulo} · ${r.sec}` : titulo,
+  };
+}
+const CLAVES = {
+  marcada: 'Clave marcada en tu Word',
+  deducida: 'Clave deducida con la teoría',
+  dudosa: 'Clave dudosa: lee el aviso',
+} as const;
+---
+{parte === 'test' && (
+  <div class="ex" data-ex="test" data-id={datos.id} data-total={datos.test.length}>
+    <div class="ex-barra">
+      <Opciones nombre="modo-test" etiqueta="Cuándo se corrige" valor="momento"
+        opciones={[['momento', 'Corregir al momento'], ['final', 'Corregir al final (como en el examen)']]} />
+      <p class="ex-marcador" aria-live="polite">
+        <span>Contestadas <b data-n-resp>0</b>/{datos.test.length}</span>
+        <span data-solo-corregido>Aciertos <b data-n-ok>0</b></span>
+        <span data-solo-corregido>Fallos <b data-n-mal>0</b></span>
+        <span data-solo-corregido>Nota <b data-nota>0</b>/10</span>
+      </p>
+      <div class="ex-acciones">
+        <button type="button" class="boton" data-entregar hidden>Entregar y corregir</button>
+        <button type="button" class="boton boton-secundario" data-reiniciar>Empezar de nuevo</button>
+      </div>
+      <p class="ex-nota">Nota como en el examen real: cada acierto suma 1, cada fallo resta 1/3 y en blanco no cuenta.</p>
+    </div>
+
+    <ol class="ex-lista">
+      {datos.test.map((q, i) => (
+        <li class="ex-pregunta" data-i={i} data-c={q.c}>
+          <p class="ex-enunciado"><span class="ex-num">{i + 1}</span><span set:html={conMates(q.p)} /></p>
+          <ul class="ex-opciones" role="group" aria-label={`Opciones de la pregunta ${i + 1}`}>
+            {q.o.map((o, j) => (
+              <li data-j={j}>
+                <button type="button" class="ex-op" data-op={j}>
+                  <span class="ex-letra" aria-hidden="true">{letra(j)}</span>
+                  <span class="ex-texto" set:html={conMates(o)} />
+                  <span class="ex-marca" aria-hidden="true"></span>
+                </button>
+                <p class="ex-razon ex-revela"><span class="sr">{j === q.c ? 'Correcta. ' : 'Falsa. '}</span><span set:html={conMates(q.r[j])} /></p>
+              </li>
+            ))}
+          </ul>
+          <div class="ex-feedback ex-revela" aria-live="polite">
+            <p class="ex-veredicto" data-v="ok"><b>✔ Correcto.</b></p>
+            <p class="ex-veredicto" data-v="mal"><b>✘ Marcaste la <span data-marcada></span>.</b> La correcta es la <b>{letra(q.c)}</b>.</p>
+            <p class="ex-veredicto" data-v="blanco"><b>Sin contestar.</b> La correcta es la <b>{letra(q.c)}</b>.</p>
+            <p class="ex-teoria"><b>La teoría:</b> <span set:html={conMates(q.e)} /></p>
+            {q.ojo && <p class="ex-ojo"><b>⚠ Ojo.</b> <span set:html={conMates(q.ojo)} /></p>}
+            <p class="ex-enlaces">
+              <span class="ex-clave" data-clave={q.clave}>{CLAVES[q.clave]}</span>
+              {q.t.map((r) => { const l = enlace(r); return <a href={l.href}>{l.texto}</a>; })}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="ex-nota" data-resultado hidden role="status"></p>
+  </div>
+)}
+
+{parte === 'desarrollo' && (
+  <div class="ex" data-ex="desarrollo" data-id={datos.id}>
+    {datos.desarrollo.map((c, i) => (
+      <article class="ex-cuestion" data-i={i}>
+        <h3>Cuestión {i + 1}</h3>
+        <p class="ex-enunciado" set:html={conMates(c.p)} />
+        <label class="ex-escribe">
+          <span>Tu respuesta (se queda solo en este navegador)</span>
+          <textarea rows="6" data-texto placeholder="Escríbela como en el examen: ideas cortas y claras…"></textarea>
+        </label>
+        <button type="button" class="boton" data-comparar>Comparar con la respuesta</button>
+
+        <div class="ex-comparacion ex-revela">
+          <div class="ex-puntos">
+            <p class="ex-sub">Ideas que debe tener · <span data-puntos-n>0</span>/{c.puntos.length}</p>
+            <p class="ex-nota">Marcadas por lo que has escrito; corrígelas tú si me equivoco.</p>
+            <ul>
+              {c.puntos.map((p, j) => (
+                <li><label><input type="checkbox" data-punto={j} data-k={JSON.stringify(p.k)} /> <span set:html={conMates(p.t)} /></label></li>
+              ))}
+            </ul>
+          </div>
+          <div class="ex-resp">
+            <p class="ex-sub">{c.tuya ? 'Tu respuesta del Word, ordenada' : 'Respuesta corta, al estilo de tus apuntes'}</p>
+            <ul>{c.corta.map((l) => <li set:html={conMates(l)} />)}</ul>
+          </div>
+          <div class="ex-resp">
+            <p class="ex-sub">Para la nota máxima, añade</p>
+            <ul>{c.completa.map((l) => <li set:html={conMates(l)} />)}</ul>
+          </div>
+          {c.ojo && <p class="ex-ojo"><b>⚠ Ojo.</b> <span set:html={conMates(c.ojo)} /></p>}
+          <p class="ex-enlaces">
+            <span class="ex-clave">Teoría relacionada</span>
+            {c.t.map((r) => { const l = enlace(r); return <a href={l.href}>{l.texto}</a>; })}
+          </p>
+        </div>
+      </article>
+    ))}
+  </div>
+)}
+
+<script>
+  import { almacenDelNavegador } from '../../comun/progreso';
+  import { notaTest, normalizar } from './examenes/tipos';
+
+  const almacen = almacenDelNavegador();
+  const leer = (k: string): any => { try { const v = almacen?.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } };
+  const guardar = (k: string, v: unknown) => { try { almacen?.setItem(k, JSON.stringify(v)); } catch { /* sin almacén: no se guarda */ } };
+  const LETRAS = 'ABCD';
+
+  function montarTest(raiz: HTMLElement) {
+    const clave = `gitt-opticas-examen-${raiz.dataset.id}-test`;
+    const preguntas = [...raiz.querySelectorAll<HTMLElement>('.ex-pregunta')];
+    const grupo = raiz.querySelector<HTMLElement>('[data-opciones]')!;
+    const guardado = leer(clave) ?? {};
+    let modo: 'momento' | 'final' = guardado.modo === 'final' ? 'final' : 'momento';
+    let resp: Record<string, number> = guardado.resp ?? {};
+    let entregado: boolean = !!guardado.entregado;
+    const total = preguntas.length;
+    const el = (s: string) => raiz.querySelector<HTMLElement>(s)!;
+
+    const revelada = (i: number) => (modo === 'momento' ? resp[i] !== undefined : entregado);
+
+    function pintar() {
+      raiz.setAttribute('data-listo', '');
+      let ok = 0, mal = 0, hechas = 0;
+      preguntas.forEach((q, i) => {
+        const c = Number(q.dataset.c);
+        const r = resp[i];
+        const rev = revelada(i);
+        if (r !== undefined) hechas++;
+        if (rev && r !== undefined) (r === c ? ok++ : mal++);
+        q.classList.toggle('es-revelada', rev);
+        q.querySelectorAll<HTMLElement>('.ex-revela').forEach((x) => x.classList.toggle('visible', rev));
+        q.querySelectorAll<HTMLButtonElement>('.ex-op').forEach((b) => {
+          const j = Number(b.dataset.op);
+          const elegida = r === j;
+          b.setAttribute('aria-pressed', String(elegida));
+          b.disabled = modo === 'momento' ? r !== undefined : entregado;
+          b.dataset.estado = rev ? (j === c ? 'correcta' : elegida ? 'fallo' : 'neutra') : elegida ? 'elegida' : '';
+        });
+        const v = r === undefined ? 'blanco' : r === c ? 'ok' : 'mal';
+        q.querySelectorAll<HTMLElement>('.ex-veredicto').forEach((p) => { p.hidden = p.dataset.v !== v; });
+        const m = q.querySelector<HTMLElement>('[data-marcada]');
+        if (m && r !== undefined) m.textContent = `opción ${LETRAS[r]}`;
+      });
+      el('[data-n-resp]').textContent = String(hechas);
+      el('[data-n-ok]').textContent = String(ok);
+      el('[data-n-mal]').textContent = String(mal);
+      const corregido = modo === 'momento' ? hechas > 0 : entregado;
+      el('[data-nota]').textContent = notaTest(ok, mal, modo === 'momento' ? Math.max(hechas, 1) : total).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+      raiz.querySelectorAll<HTMLElement>('[data-solo-corregido]').forEach((x) => { x.hidden = !corregido; });
+      (el('[data-entregar]') as HTMLButtonElement).hidden = !(modo === 'final' && !entregado);
+      (el('[data-entregar]') as HTMLButtonElement).disabled = hechas === 0;
+      const res = el('[data-resultado]');
+      res.hidden = !(modo === 'final' ? entregado : hechas === total);
+      if (!res.hidden) {
+        const nota = notaTest(ok, mal, total).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+        res.textContent = `Resultado: ${ok} aciertos, ${mal} fallos y ${total - hechas} en blanco. Nota ${nota} sobre 10. Repasa los enlaces de teoría de las que has fallado.`;
+      }
+      grupo.dataset.valor = modo;
+      grupo.querySelectorAll('[data-opcion]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.opcion === modo)));
+      guardar(clave, { modo, resp, entregado });
+    }
+
+    raiz.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('.ex-op');
+      if (b && !b.disabled) {
+        resp[Number(b.closest<HTMLElement>('.ex-pregunta')!.dataset.i)] = Number(b.dataset.op);
+        pintar();
+      }
+    });
+    el('[data-entregar]').addEventListener('click', () => { entregado = true; pintar(); });
+    el('[data-reiniciar]').addEventListener('click', () => { resp = {}; entregado = false; pintar(); });
+    grupo.addEventListener('change', () => {
+      const nuevo = grupo.dataset.valor === 'final' ? 'final' : 'momento';
+      if (nuevo === modo) return;
+      if (Object.keys(resp).length && !confirm('Cambiar de modo borra tus respuestas de este examen. ¿Seguro?')) { pintar(); return; }
+      modo = nuevo; resp = {}; entregado = false; pintar();
+    });
+    pintar();
+  }
+
+  function montarDesarrollo(raiz: HTMLElement) {
+    const clave = `gitt-opticas-examen-${raiz.dataset.id}-des`;
+    const guardado: Record<string, { texto: string; visto: boolean; puntos: boolean[] }> = leer(clave) ?? {};
+    raiz.setAttribute('data-listo', '');
+    raiz.querySelectorAll<HTMLElement>('.ex-cuestion').forEach((c) => {
+      const i = c.dataset.i!;
+      const area = c.querySelector<HTMLTextAreaElement>('[data-texto]')!;
+      const cajas = [...c.querySelectorAll<HTMLInputElement>('[data-punto]')];
+      const rev = c.querySelector<HTMLElement>('.ex-comparacion')!;
+      const contar = () => { c.querySelector('[data-puntos-n]')!.textContent = String(cajas.filter((x) => x.checked).length); };
+      const grabar = () => { guardado[i] = { texto: area.value, visto: rev.classList.contains('visible'), puntos: cajas.map((x) => x.checked) }; guardar(clave, guardado); };
+      const g = guardado[i];
+      if (g) {
+        area.value = g.texto ?? '';
+        cajas.forEach((x, j) => { x.checked = !!g.puntos?.[j]; });
+        if (g.visto) rev.classList.add('visible');
+      }
+      contar();
+      area.addEventListener('input', grabar);
+      cajas.forEach((x) => x.addEventListener('change', () => { contar(); grabar(); }));
+      c.querySelector('[data-comparar]')!.addEventListener('click', () => {
+        const t = normalizar(area.value);
+        cajas.forEach((x) => { x.checked = (JSON.parse(x.dataset.k!) as string[]).some((k) => t.includes(normalizar(k))); });
+        rev.classList.add('visible');
+        contar(); grabar();
+        rev.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+      });
+    });
+  }
+
+  for (const r of document.querySelectorAll<HTMLElement>('.ex[data-ex="test"]')) montarTest(r);
+  for (const r of document.querySelectorAll<HTMLElement>('.ex[data-ex="desarrollo"]')) montarDesarrollo(r);
+</script>

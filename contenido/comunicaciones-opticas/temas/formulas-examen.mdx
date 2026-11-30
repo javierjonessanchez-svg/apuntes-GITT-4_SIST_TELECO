@@ -1,0 +1,126 @@
+---
+titulo: "Cuentas y complementos de examen"
+orden: 30
+bloque: "Exámenes"
+resumen: "Fórmulas y definiciones que caen en el examen y que no estaban en los apuntes"
+saber:
+  - "Índice efectivo: $n_{ef}=\\beta/k_0$, entre el del recubrimiento y el del núcleo"
+  - "Parámetro $V=\\frac{2\\pi a}{\\lambda}\\mathrm{AN}$: la fibra es monomodo si $V<2{,}405$; $V$ es inversamente proporcional a $\\lambda$"
+  - "Fotodiodo PIN: eficiencia cuántica $\\eta=(1-R)\\,e^{-\\alpha_p d_p}\\,(1-e^{-\\alpha_i W})$ y responsividad $R=\\eta q\\lambda/(hc)$"
+  - "Modos de un Fabry-Pérot: $m=2nL/\\lambda$; separación $\\Delta\\lambda=\\lambda^2/(2nL)$"
+  - "Ruido de disparo $2q(I_p+I_d)B$ y térmico $4kTB/R_L$; relación señal/ruido como cociente de potencias"
+  - "PMD: $\\Delta\\tau = D_{PMD}\\sqrt{L}$"
+  - "GPON: red óptica pasiva punto–multipunto (OLT, divisores pasivos, ONT) para el último km"
+fuentes:
+  - "Preguntas de examen de otros años (Colección 2022–2023, Dic 2025, Jun 2026)"
+  - "Teoría general de comunicaciones ópticas: NO viene de tus apuntes"
+---
+
+> **⚠ Revisar.** Esta página reúne cosas que **caen en los exámenes de otros años pero no estaban en tus apuntes ni en las diapositivas que me pasaste**. Las he escrito con teoría estándar de comunicaciones ópticas. Si tu profesor las da de otra manera (otros símbolos, otras cifras), vale lo que diga él.
+
+## Índice efectivo y campo modal
+
+Cada modo guiado de la fibra viaja con una constante de propagación $\beta$. El **índice efectivo** es el índice que «nota» ese modo:
+
+$$
+n_{ef}=\frac{\beta}{k_0},\qquad k_0=\frac{2\pi}{\lambda}
+$$
+
+Para un modo guiado, $n_2<n_{ef}<n_1$ ($n_1$ núcleo, $n_2$ recubrimiento). Cerca del corte, $n_{ef}\to n_2$ y la luz se escapa al recubrimiento; muy lejos del corte, $n_{ef}\to n_1$ y el modo está bien confinado en el núcleo. Cada modo tiene su propio $n_{ef}$ (y por eso viajan a velocidades distintas).
+
+El **campo modal** es la distribución de campo del modo. El del modo fundamental de una monomodo es casi **gaussiano**, y su anchura (el *diámetro de campo modal*, MFD) es algo mayor que el diámetro del núcleo.
+
+## Parámetro V y longitud de onda de corte
+
+$$
+V=\frac{2\pi a}{\lambda}\,\mathrm{AN},\qquad \mathrm{AN}=\sqrt{n_1^2-n_2^2}
+$$
+
+- Una fibra es **monomodo** si $V<2{,}405$ (el siguiente modo aparece en ese valor).
+- $V$ es **inversamente proporcional a $\lambda$**: al subir la longitud de onda, $V$ baja. Una fibra monomodo a 1550 nm puede ser multimodo a 850 nm.
+- La **longitud de onda de corte** $\lambda_c$ es aquella para la que $V=2{,}405$: por encima de $\lambda_c$ la fibra es monomodo.
+
+## Cuentas de examen: eficiencia de un PIN y responsividad
+
+La **eficiencia cuántica** externa de un fotodiodo PIN es el producto de tres factores:
+
+$$
+\eta=(1-R)\,e^{-\alpha_p d_p}\,\bigl(1-e^{-\alpha_i W}\bigr)
+$$
+
+- $(1-R)$: la parte de luz que **entra** (no se refleja en la superficie).
+- $e^{-\alpha_p d_p}$: la que **no se absorbe en la capa P** antes de llegar a la zona I.
+- $(1-e^{-\alpha_i W})$: la que **sí se absorbe en la zona intrínseca** de anchura $W$.
+
+La **responsividad** es la corriente por vatio de luz:
+
+$$
+\mathcal{R}=\frac{I_p}{P_{opt}}=\frac{\eta q\lambda}{hc}\approx\eta\,\frac{\lambda\,[\mu m]}{1{,}24}\ \ \mathrm{A/W}
+$$
+
+Es proporcional a $\eta$ y a $\lambda$ (no a la frecuencia).
+
+## Cuentas de examen: modos de un láser
+
+En una cavidad Fabry–Pérot de longitud $L$ e índice $n$ caben los modos que cumplen $m\lambda = 2nL$ (un número entero $m$ de semilongitudes de onda). Entre dos modos consecutivos:
+
+$$
+\Delta\lambda=\frac{\lambda^2}{2nL}
+$$
+
+El **número de modos** que oscilan es, aproximadamente, el ancho de la curva de ganancia dividido entre $\Delta\lambda$. El **cociente de supresión de modo** (SMSR) mide, en un láser monomodo como el DFB, cuántos dB sobresale el modo principal sobre el mayor modo lateral.
+
+## Cuentas de examen: ruido y relación señal/ruido
+
+Con $I_p$ la fotocorriente, $I_d$ la corriente oscura y $B$ el ancho de banda:
+
+$$
+\overline{i_{sh}^2}=2q\,(I_p+I_d)\,B,\qquad \overline{i_{th}^2}=\frac{4kT\,B}{R_L}
+$$
+
+La **relación señal/ruido** (en potencia) es
+
+$$
+\mathrm{SNR}=\frac{I_p^2}{\overline{i_{sh}^2}+\overline{i_{th}^2}},\qquad \mathrm{SNR}_{dB}=10\log_{10}\mathrm{SNR}
+$$
+
+Si solo importa el ruido de disparo, $\mathrm{SNR}\approx I_p/(2qB)$. Si domina el térmico, depende del valor de $R_L$ y de la temperatura. Para mejorar la SNR: más potencia óptica, menos temperatura, más tiempo de integración.
+
+## Dispersión de modo polarizado (PMD)
+
+En una fibra real las dos polarizaciones del modo fundamental viajan a velocidades ligeramente distintas (birrefringencia por núcleo no circular y tensiones). El retardo diferencial crece con la raíz de la longitud, porque la birrefringencia es aleatoria:
+
+$$
+\Delta\tau = D_{PMD}\sqrt{L},\qquad D_{PMD}\ \text{en ps}/\sqrt{\mathrm{km}}
+$$
+
+Como criterio práctico, $\Delta\tau$ debe ser una fracción pequeña (≈ 10 %) del tiempo de bit. Se **compensa** con fabricación más cuidadosa, torsión de la fibra al estirarla, compensadores de polarización y procesado digital en receptores coherentes. Los SOA, cuya ganancia depende de la polarización, pueden empeorarla.
+
+## Relación de extinción
+
+Es el cociente entre la potencia que emite el láser para un «1» y la que emite para un «0»:
+
+$$
+\mathrm{ER}=\frac{P_1}{P_0},\qquad \mathrm{ER}_{dB}=10\log_{10}\frac{P_1}{P_0}
+$$
+
+Cuanto mayor, mejor se distinguen los dos niveles. La modulación directa lleva el láser a un «0» sin apagarlo del todo (para no pasar por debajo del umbral), y por eso su relación de extinción es limitada; la modulación externa consigue valores mayores.
+
+## GPON
+
+**GPON** (Gigabit Passive Optical Network, ITU-T G.984) es una red óptica **pasiva** para el acceso: una cabecera **OLT** en la central, **divisores ópticos pasivos** sin electrónica y unidades de usuario **ONT**.
+
+- Es **punto–multipunto**: una fibra sale de la central y se reparte entre decenas de usuarios.
+- **Velocidades** nominales: hasta ≈ 2,5 Gbps de bajada y ≈ 1,25 Gbps de subida (en clase se resume como «≈ 1 Gbps»).
+- **Longitudes de onda**: ≈ 1490 nm de bajada, ≈ 1310 nm de subida y 1550 nm para vídeo.
+- Por eso un LED no vale (poca velocidad) y los láseres FP baratos solo sirven en la subida corta; se usa en el **último km** hasta el hogar, no en el transporte troncal DWDM.
+
+> **⚠ Revisar.** Las cifras de velocidad y de longitud de onda son las del estándar, no de tus apuntes. Las diapositivas de GPON son un `.ppt` antiguo que no he podido convertir.
+
+## Conectores y cableado
+
+- **Conectores** habituales: FC, SC, LC y ST (hay variantes con pulido APC para reducir reflexiones). Cada conexión añade pérdida (≈ 0,2–0,5 dB) y reflexión.
+- **Cableado holgado** (*loose tube*): la fibra va suelta en un tubo con gel; aísla a la fibra de tensiones y reduce microcurvaturas. Es el habitual en exterior.
+- **Cableado ajustado** (*tight buffer*): el revestimiento va pegado a la fibra; más flexible y compacto, y más sensible a presiones. Habitual en interior.
+
+> **⚠ Revisar.** Esta sección es un resumen general del cableado y no sale de tus apuntes.
